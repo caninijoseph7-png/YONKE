@@ -764,7 +764,7 @@ function vHistory(){
   ks.slice().reverse().forEach(function(k){
     var m=dayMini(by[k]),o=OW.op===k,lo=0,zo=0,em=by[k].every(function(r){return dayEmpty(r.data)});
     by[k].forEach(function(r){var a=invAl(r.data);lo+=a.l.length;zo+=a.o.length});
-    h+='<div class="hwrap" data-wrap="'+k+'"><button type="button" class="hcard'+(o?" on":"")+'" data-hd="'+k+'"><b>'+nice(k)+'</b>'+(em?' <em class="o-p l">No data</em>':'')+'<div class="duty'+(m.duty?'':' no')+'">\ud83d\udc64 '+(m.duty?'On duty: '+esc(m.duty):'No seller recorded')+'</div>'+
+    h+='<div class="hwrap" data-wrap="'+k+'"><button type="button" class="hcard'+(o?" on":"")+'" data-hd="'+k+'"><b>'+nice(k)+'</b>'+(em?' <em class="o-p l">No data</em>':'')+'<div class="duty'+(m.duty?'':' no')+'">\ud83d\udc64 '+(m.duty?'On duty: '+esc(m.duty):'No seller recorded')+'</div>'+by[k].map(function(r){return(r.data.usage||[]).map(function(x){return'<div class="duty">\ud83d\udce6 Used: '+esc(x.item)+' \u00d7'+x.qty+' \u00b7 '+esc(x.by)+' \u00b7 '+new Date(x.ts).toLocaleTimeString("en-PH",{hour:"numeric",minute:"2-digit"})+'</div>'}).join("")}).join("")+
       '<div class="hg"><span>Sales<b>'+peso(m.s)+'</b></span><span>Expenses<b>'+peso(m.e)+'</b></span><span>GCash<b>'+peso(m.g)+'</b></span></div><small>Inventory: '+lo+' low, '+zo+' out \u00b7 '+(o?'tap to close':'tap to see all details')+'</small></button>'+
       (o?'<div class="hdet">'+dayDetail(k)+'<button type="button" class="btn full" style="margin-top:12px" data-dd="'+k+'">Delete this day</button></div>':'')+'</div>';
   });
@@ -1012,6 +1012,7 @@ async function branchPick(){
     if(!(await ready())){m("Could not connect. Please try again.");if(btn)btn.disabled=false;return}
     await push();
     if(unsent()){m("Some records are not uploaded yet. Close this, tap the refresh button, then try again.");if(btn)btn.disabled=false;return}
+    var rq=await sb.rpc("request_branch",{bid:String(pick),biz:"Takoyonke"});m(rq.error?rq.error.message:"Request sent. Pending owner approval.");return;
     m("Switching...");window._swB=1;
     var r=await sb.rpc("set_my_branch",{bid:String(pick)});
     if(r.error){window._swB=0;m("Could not change branch: "+r.error.message);if(btn)btn.disabled=false;return}
@@ -1132,6 +1133,7 @@ async function ownClick(e){
 
 /* ---------- start ---------- */
 window.addEventListener("online",function(){if(me&&me.role==="owner")ownLoad()});
+window.YK={get me(){return me},get sb(){return sb},apply:async function(bid){await push();var q=await sb.from("profiles").select("*").eq("id",me.id).maybeSingle();if(q.error||!q.data||String(q.data.branch_id)!==bid)return false;keepMe(q.data);var u=uname(me.username),a=accts()[u];if(a){a.profile=me;setAcct(u,a)}location.reload();return true}};
 (async function(){
   if(window.supabase&&C.url&&!/PASTE/.test(C.url)){sb=window.supabase.createClient(C.url,C.key);window.YONKE_SB=sb;window.YONKE_READY=ready}
   getBranches();
