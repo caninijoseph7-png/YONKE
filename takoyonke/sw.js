@@ -1,6 +1,6 @@
-const CACHE="takoyonke-v51";
+const CACHE="takoyonke-v53";
 const LIB="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js";
-const CORE=["./","./index.html","../config.js","../custom-menu.js","../owner-lock.js","./cloud.js","./manifest.webmanifest","./icon-192.png","./hero.jpg","./icon-512.png","./icon-maskable-512.png"];
+const CORE=["./","./index.html","../config.js","../custom-menu.js","../owner-lock.js","./cloud.js","../staff-extras.js","./manifest.webmanifest","./icon-192.png","./hero.jpg","./icon-512.png","./icon-maskable-512.png"];
 const EXTRA=[LIB];
 const isFont=h=>h==="fonts.googleapis.com"||h==="fonts.gstatic.com";
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE).then(()=>Promise.all(EXTRA.map(u=>c.add(u).catch(()=>{}))))).then(()=>self.skipWaiting()))});
