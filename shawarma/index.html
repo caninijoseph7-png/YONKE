@@ -1115,6 +1115,22 @@ $("ccGrid").addEventListener("input",ccFromDen);
 function ccFromDen(){var r=denRead();$("ccIn").value=r.any?Math.round(r.sum*100)/100:"";ccPreview()}
 $("ccIn").addEventListener("input",ccPreview);
 $("ccClear").onclick=function(){DEN.forEach(function(v){$("dn"+v).value=""});denRead();$("ccIn").value="";$("ccRes").innerHTML=""};
+/* keep the money counter until Clear is tapped */
+function ccKey(){return"ccdraft|"+location.pathname+"|"+((window.TAKO_USER&&window.TAKO_USER.branch_id)||"")+"|"+cur}
+function ccKeep(){var o={};DEN.forEach(function(v){o[v]=$("dn"+v).value});try{localStorage.setItem(ccKey(),JSON.stringify({o:o,a:$("ccIn").value}))}catch(e){}}
+function ccRestore(){var s=null;try{s=JSON.parse(localStorage.getItem(ccKey()))}catch(e){}if(!s)return;DEN.forEach(function(v){$("dn"+v).value=s.o[v]||""});denRead();$("ccIn").value=s.a;var c=V().count;if(!c||String(c.a)!==s.a)ccPreview()}
+var ccBase=renderCash;renderCash=function(){ccBase();ccRestore()};
+$("ccGrid").addEventListener("click",ccKeep);$("ccGrid").addEventListener("input",ccKeep);$("ccIn").addEventListener("input",ccKeep);
+var ccWipe=$("ccClear").onclick;$("ccClear").onclick=function(){if(!confirm("Clear the money counter?"))return;ccWipe();ccKeep()};
+try{renderCash()}catch(e){}
+
+/* a name is required before changing inventory */
+function dutyGate(e){var t=e.target;if(!t.closest||!t.closest("button,input,select")||t.id==="isearch"||t.closest("[data-f]")||V().duty)return;
+  e.preventDefault();e.stopImmediatePropagation();if(t.blur)t.blur();
+  var n=(prompt("Who is on duty? Enter your name to use Inventory.")||"").trim().slice(0,40);
+  if(n){$("duty").value=n;$("duty").dispatchEvent(new Event("input"))}}
+["click","focusin"].forEach(function(ev){$("p-i").addEventListener(ev,dutyGate,true)});
+
 function renderCashIn(){var d=V(),rows="";$("cTot").textContent=peso(dayIn(d));
   d.petty.forEach(function(e,i){if(e.t==="cash")rows+='<div class="erow"><div class="n">'+esc(e.n||"Cash added")+'</div><b style="color:var(--good)">+'+peso(e.a)+'</b><button class="del" data-cd="'+i+'" aria-label="Delete entry">\u00d7</button></div>'});
   $("clist").innerHTML=rows||'<div class="empty">No cash added for this date yet.</div>';
@@ -1593,6 +1609,7 @@ load();cur=today();build();renderAll();setTab("w");
 <script src="../owner-lock.js?v=1"></script>
 <script src="../access.js?v=1"></script>
 <script src="cloud.js?v=27"></script>
+<script src="../staff-extras.js?v=1"></script>
 <script>
 (function(){var p=document.getElementById("qrPop");function show(on){p.classList.toggle("hide",!on)}
 document.getElementById("gc").addEventListener("click",function(){show(1);document.getElementById("qrClose").focus()});
